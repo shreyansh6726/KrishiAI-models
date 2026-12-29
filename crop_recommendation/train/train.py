@@ -1,18 +1,36 @@
 import os
 import joblib
 import pandas as pd
+from dotenv import load_dotenv
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
 # 1. Locate the dataset in the local KaggleHub cache
-kagglehub_cache = r"C:\Users\shrey\.cache\kagglehub\datasets"
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+load_dotenv(os.path.join(PROJECT_DIR, ".env"))
+
+local_dataset_cache = os.getenv("LOCAL_ADRESS_OF_KAGGLEHUB_DATASET")
+if not local_dataset_cache:
+    raise ValueError(
+        "Set LOCAL_ADRESS_OF_KAGGLEHUB_DATASET in the root .env file "
+        "to the local cache directory containing 'kagglehub'."
+    )
+kagglehub_cache = os.path.join(
+    local_dataset_cache,
+    "kagglehub",
+    "datasets",
+)
 dataset_root = os.path.join(
     kagglehub_cache,
     "atharvaingle",
     "crop-recommendation-dataset",
     "versions",
 )
+if not os.path.isdir(dataset_root):
+    raise FileNotFoundError(
+        f"No cached crop recommendation dataset found under '{dataset_root}'."
+    )
 versions = [
     os.path.join(dataset_root, version)
     for version in os.listdir(dataset_root)

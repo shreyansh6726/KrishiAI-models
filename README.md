@@ -30,9 +30,13 @@ Create or edit the root `.env` file:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
+LOCAL_ADRESS_OF_KAGGLEHUB_DATASET=C:\Users\your-username\.cache
 ```
 
-The `.env` file is ignored by Git. Never commit API keys or other credentials.
+Set `LOCAL_ADRESS_OF_KAGGLEHUB_DATASET` to your local cache directory that
+contains the `kagglehub` folder. The trainers and disease-label lookup use
+`kagglehub\datasets` beneath it. The `.env` file is ignored by Git. Never commit
+API keys or other credentials.
 
 ## Run the web chatbot
 
@@ -91,10 +95,10 @@ The trainer reads the cached agricultural mandi-price dataset and saves:
 crop_price_prediction\model\crop_price_prediction_model.cbm
 ```
 
-All trainers use datasets from:
+All trainers and disease-label lookups use datasets from:
 
 ```text
-<local kagglehub cache location>\kagglehub\datasets
+<LOCAL_ADRESS_OF_KAGGLEHUB_DATASET>\kagglehub\datasets
 ```
 
 The required cached datasets are:

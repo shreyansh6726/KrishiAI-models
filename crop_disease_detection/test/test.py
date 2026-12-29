@@ -4,13 +4,16 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'  # Optional: Turns off the oneDNN noti
 
 import numpy as np
 import tensorflow as tf
-import kagglehub
+from dotenv import load_dotenv
 from tkinter import Tk, filedialog
 
 # ==========================================
 # 1. Load the Saved CNN Model
 # ==========================================
 script_dir = os.path.dirname(os.path.abspath(__file__))
+project_dir = os.path.dirname(os.path.dirname(script_dir))
+load_dotenv(os.path.join(project_dir, ".env"))
+
 model_path = os.path.join(script_dir, "..", "model", "crop_disease_cnn_model.keras")
 
 if not os.path.exists(model_path):
@@ -26,7 +29,34 @@ print("Model loaded successfully!\n")
 # 2. Retrieve Class Names (Alphabetical Order)
 # ==========================================
 print("Locating dataset to load class names...")
-path = kagglehub.dataset_download("vipoooool/new-plant-diseases-dataset")
+local_dataset_cache = os.getenv("LOCAL_ADRESS_OF_KAGGLEHUB_DATASET")
+if not local_dataset_cache:
+    raise ValueError(
+        "Set LOCAL_ADRESS_OF_KAGGLEHUB_DATASET in the root .env file "
+        "to the local cache directory containing 'kagglehub'."
+    )
+dataset_root = os.path.join(
+    local_dataset_cache,
+    "kagglehub",
+    "datasets",
+    "vipoooool",
+    "new-plant-diseases-dataset",
+    "versions",
+)
+if not os.path.isdir(dataset_root):
+    raise FileNotFoundError(
+        f"No cached disease dataset found under '{dataset_root}'."
+    )
+versions = [
+    os.path.join(dataset_root, version)
+    for version in os.listdir(dataset_root)
+    if os.path.isdir(os.path.join(dataset_root, version))
+]
+if not versions:
+    raise FileNotFoundError(
+        f"No cached disease dataset found under '{dataset_root}'."
+    )
+path = max(versions, key=os.path.getmtime)
 train_dir = None
 for root, dirs, files in os.walk(path):
     if "train" in dirs:
@@ -38,6 +68,9 @@ if not train_dir:
         if os.path.basename(root) == "train":
             train_dir = root
             break
+
+if not train_dir:
+    raise FileNotFoundError(f"No train directory found in cached dataset '{path}'.")
 
 # TensorFlow maps class folders alphabetically by default
 class_names = sorted([d for d in os.listdir(train_dir) if os.path.isdir(os.path.join(train_dir, d))])

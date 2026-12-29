@@ -27,16 +27,6 @@ MODEL_DIR = {
         PROJECT_DIR, "crop_disease_detection", "model", "crop_disease_cnn_model.keras"
     ),
 }
-DISEASE_DATASET_ROOT = os.path.join(
-    os.path.expanduser("~"),
-    ".cache",
-    "kagglehub",
-    "datasets",
-    "vipoooool",
-    "new-plant-diseases-dataset",
-    "versions",
-)
-
 RECOMMENDATION_FIELDS = [
     "N",
     "P",
@@ -63,14 +53,32 @@ PRICE_FIELDS = [
 
 
 def load_disease_labels():
+    local_dataset_cache = os.getenv("LOCAL_ADRESS_OF_KAGGLEHUB_DATASET")
+    if not local_dataset_cache:
+        raise ValueError(
+            "Set LOCAL_ADRESS_OF_KAGGLEHUB_DATASET in the root .env file "
+            "to the local cache directory containing 'kagglehub'."
+        )
+    disease_dataset_root = os.path.join(
+        local_dataset_cache,
+        "kagglehub",
+        "datasets",
+        "vipoooool",
+        "new-plant-diseases-dataset",
+        "versions",
+    )
+    if not os.path.isdir(disease_dataset_root):
+        raise FileNotFoundError(
+            f"No cached disease dataset found under '{disease_dataset_root}'."
+        )
     versions = [
-        os.path.join(DISEASE_DATASET_ROOT, name)
-        for name in os.listdir(DISEASE_DATASET_ROOT)
-        if os.path.isdir(os.path.join(DISEASE_DATASET_ROOT, name))
+        os.path.join(disease_dataset_root, name)
+        for name in os.listdir(disease_dataset_root)
+        if os.path.isdir(os.path.join(disease_dataset_root, name))
     ]
     if not versions:
         raise FileNotFoundError(
-            f"No cached disease dataset found under '{DISEASE_DATASET_ROOT}'."
+            f"No cached disease dataset found under '{disease_dataset_root}'."
         )
     dataset_path = max(versions, key=os.path.getmtime)
     train_dirs = []

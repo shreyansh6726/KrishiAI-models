@@ -93,10 +93,11 @@ claimed unless the corresponding model actually loads and returns a result.
 
 ## Dataset conventions
 
-Training scripts must use the local KaggleHub cache:
+Training scripts and disease-label lookups must use the local KaggleHub cache
+configured by `LOCAL_ADRESS_OF_KAGGLEHUB_DATASET` in the root `.env` file:
 
 ```text
-<local kagglehub cache location>\kagglehub\datasets
+<LOCAL_ADRESS_OF_KAGGLEHUB_DATASET>\kagglehub\datasets
 ```
 
 Do not reintroduce automatic dataset downloads when changing the trainers. Fail with a clear error when a required cached dataset is missing.

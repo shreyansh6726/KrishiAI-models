@@ -1,19 +1,36 @@
 import pandas as pd
 import numpy as np
 import os
+from dotenv import load_dotenv
 from catboost import CatBoostRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_absolute_error, r2_score
 
 # Locate the dataset in the local KaggleHub cache.
-script_dir = os.path.dirname(os.path.abspath(__file__))
-kagglehub_cache = r"C:\Users\shrey\.cache\kagglehub\datasets"
+project_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+load_dotenv(os.path.join(project_dir, ".env"))
+
+local_dataset_cache = os.getenv("LOCAL_ADRESS_OF_KAGGLEHUB_DATASET")
+if not local_dataset_cache:
+    raise ValueError(
+        "Set LOCAL_ADRESS_OF_KAGGLEHUB_DATASET in the root .env file "
+        "to the local cache directory containing 'kagglehub'."
+    )
+kagglehub_cache = os.path.join(
+    local_dataset_cache,
+    "kagglehub",
+    "datasets",
+)
 dataset_root = os.path.join(
     kagglehub_cache,
     "arjunyadav99",
     "indian-agricultural-mandi-prices-20232025",
     "versions",
 )
+if not os.path.isdir(dataset_root):
+    raise FileNotFoundError(
+        f"No cached agricultural price dataset found under '{dataset_root}'."
+    )
 versions = [
     os.path.join(dataset_root, version)
     for version in os.listdir(dataset_root)
