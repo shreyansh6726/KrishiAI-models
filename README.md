@@ -94,7 +94,7 @@ crop_price_prediction\model\crop_price_prediction_model.cbm
 All trainers use datasets from:
 
 ```text
-C:\Users\shrey\.cache\kagglehub\datasets
+<local kagglehub cache location>\kagglehub\datasets
 ```
 
 The required cached datasets are:

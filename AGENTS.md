@@ -13,7 +13,7 @@ Krishi AI is a Windows-based agriculture project with three local models and a G
 
 The repository contains three locally trained models. Training scripts read
 datasets from the local KaggleHub cache at
-`C:\Users\shrey\.cache\kagglehub\datasets`; they do not download data
+`<local kagglehub cache location>\kagglehub\datasets`; they do not download data
 automatically. Each trainer selects the most recently modified cached dataset
 version and saves its artifact under that model's `model` directory.
 
@@ -96,7 +96,7 @@ claimed unless the corresponding model actually loads and returns a result.
 Training scripts must use the local KaggleHub cache:
 
 ```text
-C:\Users\shrey\.cache\kagglehub\datasets
+<local kagglehub cache location>\kagglehub\datasets
 ```
 
 Do not reintroduce automatic dataset downloads when changing the trainers. Fail with a clear error when a required cached dataset is missing.
